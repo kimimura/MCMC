@@ -1,0 +1,3 @@
+So currently, I git clone 'klinikohana' and I want to make it into my own website for MCMC Miri, Miri City Medical Center. Here is the catch, I want to make it into a website with an admin panel where I can add, edit, and delete services, news, and events. 
+
+Guide me on how to orchestrate this project. I plan to just use HTML/CSS/JS + Supabase, because it'll only be a simple website for MCMC, no crucial data whatsoever, only an admin panel where the staff can add, edit, and delete services, news, and events. 

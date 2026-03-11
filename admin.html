@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel | Ohana Clinic</title>
+    <link rel="stylesheet" href="admin.css">
+    <link rel="icon" href="logo.png" type="image/png">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+    <!-- Auth Check -->
+    <script>
+        // Check if user is authenticated
+        if (sessionStorage.getItem('ohanaAdminAuth') !== 'true') {
+            window.location.href = 'login.html';
+        }
+    </script>
+    <div class="admin-container">
+        <!-- Sidebar -->
+        <aside class="admin-sidebar">
+            <div class="sidebar-header">
+                <img src="logo.png" alt="Ohana Clinic" class="admin-logo">
+                <h2>Admin Panel</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#dashboard" class="nav-item active" data-section="dashboard">
+                    <i data-lucide="layout-dashboard"></i> Dashboard
+                </a>
+                <a href="#hero" class="nav-item" data-section="hero">
+                    <i data-lucide="home"></i> Hero Section
+                </a>
+                <a href="#doctors" class="nav-item" data-section="doctors">
+                    <i data-lucide="users"></i> Doctors
+                </a>
+                <a href="#promos" class="nav-item" data-section="promos">
+                    <i data-lucide="megaphone"></i> News & Promos
+                </a>
+                <a href="#services" class="nav-item" data-section="services">
+                    <i data-lucide="stethoscope"></i> Services
+                </a>
+                <a href="#contact" class="nav-item" data-section="contact">
+                    <i data-lucide="phone"></i> Contact Info
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <a href="index.html" class="view-site-btn">
+                    <i data-lucide="external-link"></i> View Website
+                </a>
+                <button class="logout-btn" onclick="logout()">
+                    <i data-lucide="log-out"></i> Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="admin-main">
+            <!-- Top Bar -->
+            <header class="admin-topbar">
+                <h1 id="pageTitle">Dashboard</h1>
+                <div class="topbar-actions">
+                    <button class="btn-undo" id="undoBtn" disabled>
+                        <i data-lucide="undo-2"></i> Undo
+                    </button>
+                    <button class="btn-reset" id="resetBtn">
+                        <i data-lucide="rotate-ccw"></i> Reset All
+                    </button>
+                    <button class="btn-save" id="saveBtn">
+                        <i data-lucide="save"></i> Save Changes
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dashboard Section -->
+            <section class="admin-section active" id="dashboard">
+                <div class="dashboard-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon"><i data-lucide="users"></i></div>
+                        <div class="stat-info">
+                            <h3>3</h3>
+                            <p>Doctors</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i data-lucide="megaphone"></i></div>
+                        <div class="stat-info">
+                            <h3>4</h3>
+                            <p>Promotions</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i data-lucide="stethoscope"></i></div>
+                        <div class="stat-info">
+                            <h3>6</h3>
+                            <p>Services</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i data-lucide="file-text"></i></div>
+                        <div class="stat-info">
+                            <h3>5</h3>
+                            <p>Pages</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="quick-actions">
+                    <h2>Quick Actions</h2>
+                    <div class="action-grid">
+                        <button class="action-card" onclick="showSection('hero')">
+                            <i data-lucide="edit"></i>
+                            <span>Edit Hero</span>
+                        </button>
+                        <button class="action-card" onclick="showSection('doctors')">
+                            <i data-lucide="user-plus"></i>
+                            <span>Edit Doctors</span>
+                        </button>
+                        <button class="action-card" onclick="showSection('promos')">
+                            <i data-lucide="image-plus"></i>
+                            <span>Edit Promos</span>
+                        </button>
+                        <button class="action-card" onclick="showSection('contact')">
+                            <i data-lucide="map-pin"></i>
+                            <span>Edit Contact</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Hero Section -->
+            <section class="admin-section" id="hero">
+                <div class="section-header">
+                    <h2>Hero Section</h2>
+                    <p>Edit the main homepage hero content</p>
+                </div>
+                <div class="form-card">
+                    <div class="form-group">
+                        <label>Main Title</label>
+                        <input type="text" id="heroTitle" placeholder="Where Healthcare Meets">
+                    </div>
+                    <div class="form-group">
+                        <label>Highlighted Word (Pink)</label>
+                        <input type="text" id="heroHighlight" placeholder="Ohana">
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea id="heroDescription" rows="3"
+                            placeholder="Experience compassionate, professional healthcare..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Badge Text</label>
+                        <input type="text" id="heroBadge" placeholder="Trusted Family Clinic">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Doctors Section -->
+            <section class="admin-section" id="doctors">
+                <div class="section-header">
+                    <h2>Doctors</h2>
+                    <p>Edit doctor profiles and images</p>
+                </div>
+                <div class="cards-grid">
+                    <!-- Doctor 1 -->
+                    <div class="edit-card">
+                        <div class="card-header">
+                            <h3>Doctor 1</h3>
+                        </div>
+                        <div class="image-upload">
+                            <img src="doctor1.png" id="doctor1Preview" alt="Doctor 1">
+                            <input type="file" id="doctor1Image" accept="image/*"
+                                onchange="previewImage(this, 'doctor1Preview')">
+                            <label for="doctor1Image" class="upload-btn"><i data-lucide="upload"></i> Change
+                                Image</label>
+                        </div>
+                        <div class="form-group">
+                            <label>Name</label>
+                            <input type="text" id="doctor1Name" placeholder="Dr. Sarah Chen">
+                        </div>
+                        <div class="form-group">
+                            <label>Role/Specialty</label>
+                            <input type="text" id="doctor1Role" placeholder="General Practitioner">
+                        </div>
+                        <div class="form-group">
+                            <label>Description</label>
+                            <input type="text" id="doctor1Desc" placeholder="MBBS, MD - 10+ years experience">
+                        </div>
+                    </div>
+
+                    <!-- Doctor 2 -->
+                    <div class="edit-card">
+                        <div class="card-header">
+                            <h3>Doctor 2</h3>
+                        </div>
+                        <div class="image-upload">
+                            <img src="doctor2.png" id="doctor2Preview" alt="Doctor 2">
+                            <input type="file" id="doctor2Image" accept="image/*"
+                                onchange="previewImage(this, 'doctor2Preview')">
+                            <label for="doctor2Image" class="upload-btn"><i data-lucide="upload"></i> Change
+                                Image</label>
+                        </div>
+                        <div class="form-group">
+                            <label>Name</label>
+                            <input type="text" id="doctor2Name" placeholder="Dr. Fatimah Ahmad">
+                        </div>
+                        <div class="form-group">
+                            <label>Role/Specialty</label>
+                            <input type="text" id="doctor2Role" placeholder="Pediatrician">
+                        </div>
+                        <div class="form-group">
+                            <label>Description</label>
+                            <input type="text" id="doctor2Desc" placeholder="MBBS, DCH - Child health specialist">
+                        </div>
+                    </div>
+
+                    <!-- Doctor 3 -->
+                    <div class="edit-card">
+                        <div class="card-header">
+                            <h3>Doctor 3</h3>
+                        </div>
+                        <div class="image-upload">
+                            <img src="doctor3.png" id="doctor3Preview" alt="Doctor 3">
+                            <input type="file" id="doctor3Image" accept="image/*"
+                                onchange="previewImage(this, 'doctor3Preview')">
+                            <label for="doctor3Image" class="upload-btn"><i data-lucide="upload"></i> Change
+                                Image</label>
+                        </div>
+                        <div class="form-group">
+                            <label>Name</label>
+                            <input type="text" id="doctor3Name" placeholder="Dr. Priya Sharma">
+                        </div>
+                        <div class="form-group">
+                            <label>Role/Specialty</label>
+                            <input type="text" id="doctor3Role" placeholder="Medical Officer">
+                        </div>
+                        <div class="form-group">
+                            <label>Description</label>
+                            <input type="text" id="doctor3Desc" placeholder="MBBS - Compassionate patient care">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Promos Section -->
+            <section class="admin-section" id="promos">
+                <div class="section-header">
+                    <h2>News & Promotions</h2>
+                    <p>Edit promotional cards on the homepage</p>
+                </div>
+                <div class="cards-grid">
+                    <!-- Promo 1 -->
+                    <div class="edit-card">
+                        <div class="card-header">
+                            <h3>Promo 1</h3>
+                        </div>
+                        <div class="image-upload">
+                            <img src="promo1.png" id="promo1Preview" alt="Promo 1">
+                            <input type="file" id="promo1Image" accept="image/*"
+                                onchange="previewImage(this, 'promo1Preview')">
+                            <label for="promo1Image" class="upload-btn"><i data-lucide="upload"></i> Change
+                                Image</label>
+                        </div>
+                        <div class="form-group">
+                            <label>Title</label>
+                            <input type="text" id="promo1Title" placeholder="Health Screening Package">
+                        </div>
+                        <div class="form-group">
+                            <label>Description</label>
+                            <textarea id="promo1Desc" rows="2"
+                                placeholder="Comprehensive health screening..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Badge (optional)</label>
+                            <input type="text" id="promo1Badge" placeholder="New">
+                        </div>
+                    </div>
+
+                    <!-- Promo 2 -->
+                    <div class="edit-card">
+                        <div class="card-header">
+                            <h3>Promo 2</h3>
+                        </div>
+                        <div class="image-upload">
+                            <img src="promo2.png" id="promo2Preview" alt="Promo 2">
+                            <input type="file" id="promo2Image" accept="image/*"
+                                onchange="previewImage(this, 'promo2Preview')">
+                            <label for="promo2Image" class="upload-btn"><i data-lucide="upload"></i> Change
+                                Image</label>
+                        </div>
+                        <div class="form-group">
+                            <label>Title</label>
+                            <input type="text" id="promo2Title" placeholder="Senior Citizen Discount">
+                        </div>
+                        <div class="form-group">
+                            <label>Description</label>
+                            <textarea id="promo2Desc" rows="2"
+                                placeholder="Special rates for patients aged 60..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Badge (optional)</label>
+                            <input type="text" id="promo2Badge" placeholder="Hot">
+                        </div>
+                    </div>
+
+                    <!-- Promo 3 -->
+                    <div class="edit-card">
+                        <div class="card-header">
+                            <h3>Promo 3</h3>
+                        </div>
+                        <div class="image-upload">
+                            <img src="promo3.png" id="promo3Preview" alt="Promo 3">
+                            <input type="file" id="promo3Image" accept="image/*"
+                                onchange="previewImage(this, 'promo3Preview')">
+                            <label for="promo3Image" class="upload-btn"><i data-lucide="upload"></i> Change
+                                Image</label>
+                        </div>
+                        <div class="form-group">
+                            <label>Title</label>
+                            <input type="text" id="promo3Title" placeholder="Child Vaccination Drive">
+                        </div>
+                        <div class="form-group">
+                            <label>Description</label>
+                            <textarea id="promo3Desc" rows="2"
+                                placeholder="Vaccination program for children..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Badge (optional)</label>
+                            <input type="text" id="promo3Badge" placeholder="">
+                        </div>
+                    </div>
+
+                    <!-- Promo 4 -->
+                    <div class="edit-card">
+                        <div class="card-header">
+                            <h3>Promo 4</h3>
+                        </div>
+                        <div class="image-upload">
+                            <img src="promo4.png" id="promo4Preview" alt="Promo 4">
+                            <input type="file" id="promo4Image" accept="image/*"
+                                onchange="previewImage(this, 'promo4Preview')">
+                            <label for="promo4Image" class="upload-btn"><i data-lucide="upload"></i> Change
+                                Image</label>
+                        </div>
+                        <div class="form-group">
+                            <label>Title</label>
+                            <input type="text" id="promo4Title" placeholder="Family Health Package">
+                        </div>
+                        <div class="form-group">
+                            <label>Description</label>
+                            <textarea id="promo4Desc" rows="2"
+                                placeholder="Bring the whole family for checkups..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Badge (optional)</label>
+                            <input type="text" id="promo4Badge" placeholder="Family">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Services Section -->
+            <section class="admin-section" id="services">
+                <div class="section-header">
+                    <h2>Services</h2>
+                    <p>Edit service cards on the homepage</p>
+                </div>
+                <div class="cards-grid services-grid">
+                    <div class="edit-card compact">
+                        <div class="form-group">
+                            <label>Service 1 Name</label>
+                            <input type="text" id="service1Name" placeholder="General Consultation">
+                        </div>
+                        <div class="form-group">
+                            <label>Description</label>
+                            <input type="text" id="service1Desc" placeholder="Complete health assessments...">
+                        </div>
+                    </div>
+                    <div class="edit-card compact">
+                        <div class="form-group">
+                            <label>Service 2 Name</label>
+                            <input type="text" id="service2Name" placeholder="Pediatric Care">
+                        </div>
+                        <div class="form-group">
+                            <label>Description</label>
+                            <input type="text" id="service2Desc" placeholder="Specialized healthcare for children...">
+                        </div>
+                    </div>
+                    <div class="edit-card compact">
+                        <div class="form-group">
+                            <label>Service 3 Name</label>
+                            <input type="text" id="service3Name" placeholder="Women's Health">
+                        </div>
+                        <div class="form-group">
+                            <label>Description</label>
+                            <input type="text" id="service3Desc" placeholder="Comprehensive women's health...">
+                        </div>
+                    </div>
+                    <div class="edit-card compact">
+                        <div class="form-group">
+                            <label>Service 4 Name</label>
+                            <input type="text" id="service4Name" placeholder="Health Screenings">
+                        </div>
+                        <div class="form-group">
+                            <label>Description</label>
+                            <input type="text" id="service4Desc" placeholder="Preventive check-ups...">
+                        </div>
+                    </div>
+                    <div class="edit-card compact">
+                        <div class="form-group">
+                            <label>Service 5 Name</label>
+                            <input type="text" id="service5Name" placeholder="Chronic Care">
+                        </div>
+                        <div class="form-group">
+                            <label>Description</label>
+                            <input type="text" id="service5Desc" placeholder="Management for diabetes...">
+                        </div>
+                    </div>
+                    <div class="edit-card compact">
+                        <div class="form-group">
+                            <label>Service 6 Name</label>
+                            <input type="text" id="service6Name" placeholder="Minor Procedures">
+                        </div>
+                        <div class="form-group">
+                            <label>Description</label>
+                            <input type="text" id="service6Desc" placeholder="Wound care and dressings...">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Contact Section -->
+            <section class="admin-section" id="contact">
+                <div class="section-header">
+                    <h2>Contact Information</h2>
+                    <p>Edit clinic contact details</p>
+                </div>
+                <div class="form-card">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Phone Number</label>
+                            <input type="text" id="contactPhone" placeholder="+60 XXX-XXX XXXX">
+                        </div>
+                        <div class="form-group">
+                            <label>WhatsApp Number</label>
+                            <input type="text" id="contactWhatsapp" placeholder="+60 XXX-XXX XXXX">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Address</label>
+                        <textarea id="contactAddress" rows="2" placeholder="Miri, Sarawak, Malaysia"></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Operating Hours</label>
+                            <input type="text" id="contactHours" placeholder="Open Daily">
+                        </div>
+                        <div class="form-group">
+                            <label>Days Open</label>
+                            <input type="text" id="contactDays" placeholder="Monday - Sunday">
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <i data-lucide="check-circle"></i>
+        <span id="toastMessage">Changes saved!</span>
+    </div>
+
+    <!-- Reset Confirmation Modal -->
+    <div class="modal" id="resetModal">
+        <div class="modal-content">
+            <h3>Reset All Content?</h3>
+            <p>This will restore all content to default values. This action cannot be undone.</p>
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+                <button class="btn-confirm" onclick="confirmReset()">Reset All</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="admin.js"></script>
+    <script>lucide.createIcons();</script>
+</body>
+
+</html>

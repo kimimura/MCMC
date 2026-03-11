@@ -10,9 +10,24 @@
     <link rel="stylesheet" href="css/style.css" />
     <link rel="icon" href="src/img/logo-white.png" type="image/png" />
     <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/@studio-freight/lenis@1.0.42/bundled/lenis.min.js"></script>
 </head>
 
 <body class="modern-body has-bottom-nav">
+
+    <!-- Preloader -->
+    <div id="mcmc-preloader" class="mcmc-preloader">
+        <div class="preloader-inner">
+            <div class="preloader-logo">
+                <img src="src/img/logo-white.png" alt="MCMC Miri" />
+            </div>
+            <div class="preloader-bar-wrap">
+                <div class="preloader-bar" id="preloaderBar"></div>
+            </div>
+            <span class="preloader-percent" id="preloaderPercent">0%</span>
+        </div>
+    </div>
+
     <!-- Hero Section - Premium Cinematic Design -->
     <section class="story-hero">
         <!-- Video Background -->
@@ -48,24 +63,32 @@
         <!-- Bottom mist/fade transition -->
         <div class="hero-bottom-mist"></div>
 
-        <div class="container">
+        <div class="container" style="position: relative;">
+
+            <!-- Sticky Logo Top Left -->
+            <a href="index.html" class="hero-sticky-logo">
+                <img src="src/img/logo-transparent.png" alt="MCMC Logo">
+            </a>
+
             <div class="story-hero-content hero-content-enhanced">
                 <!-- Left: Text Content -->
                 <div class="story-hero-text hero-text-enhanced">
 
 
+                    <!-- Pre-Headline -->
+                    <p class="hero-pre-headline">Licensed Private Hospital · EST. 2002</p>
+
                     <!-- Main Headline with Glow -->
                     <h1 class="hero-headline-glow">
-                        <span class="hero-text-line">Miri City</span>
-                        <span class="text-shimmer">Medical Centre</span>
+                        <span class="hero-text-line">MIRI CITY</span>
+                        <span class="text-shimmer">MEDICAL CENTRE</span>
                     </h1>
 
 
 
                     <!-- Description with reveal -->
                     <p class="hero-desc-reveal">
-                        Miri City Medical Centre provides comprehensive, professional healthcare services
-                        in the heart of <strong>Miri, Sarawak</strong>. Open 24 hours, 7 days a week.
+                        SDN BHD · <strong>MIRI, SARAWAK</strong>.
                     </p>
 
                     <!-- CTA Buttons with Glow -->
@@ -84,56 +107,7 @@
 
                 </div>
 
-                <!-- Right: Visual Hero Card -->
-                <div class="story-hero-visual hero-visual-enhanced">
-                    <!-- 3D Floating Card Container -->
-                    <div class="hero-3d-card-container">
-                        <!-- Glow Ring -->
-                        <div class="hero-glow-ring"></div>
 
-                        <!-- Main Glassmorphism Card -->
-                        <div class="hero-glass-card">
-                            <div class="glass-card-inner">
-                                <div class="glass-card-logo">
-                                    <img src="src/img/logo-white.png" alt="Miri City Medical Centre" />
-                                </div>
-                                <div class="glass-card-content">
-                                    <h3>MCMC Miri</h3>
-                                    <p>Leading the way towards better healthcare</p>
-                                    <div class="glass-card-stats">
-                                        <div class="glass-stat">
-                                            <i data-lucide="star"></i>
-                                            <span>Excellence</span>
-                                        </div>
-                                        <div class="glass-stat">
-                                            <i data-lucide="heart"></i>
-                                            <span>Compassion</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="glass-card-border"></div>
-                        </div>
-
-                        <!-- Orbiting Elements -->
-                        <div class="hero-orbit-ring">
-                            <div class="orbit-element orbit-1">
-                                <i data-lucide="heart-pulse"></i>
-                            </div>
-                            <div class="orbit-element orbit-2">
-                                <i data-lucide="stethoscope"></i>
-                            </div>
-                            <div class="orbit-element orbit-3">
-                                <i data-lucide="pill"></i>
-                            </div>
-                            <div class="orbit-element orbit-4">
-                                <i data-lucide="activity"></i>
-                            </div>
-                        </div>
-
-
-                    </div>
-                </div>
             </div>
         </div>
 
@@ -518,6 +492,8 @@
             </div>
         </div>
     </section>
+
+
 
     <!-- Footer -->
     <footer class="footer-white">

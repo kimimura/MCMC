@@ -594,19 +594,36 @@ img {
     color: var(--white);
 }
 
-.hero-text h1 {
-    font-size: 3.5rem;
+.hero-text h1, .hero-headline-glow {
+    font-size: 7rem !important;
     font-weight: 800;
-    margin-bottom: 1.5rem;
-    line-height: 1.15;
+    margin-bottom: 0.5rem;
+    line-height: 1.1;
 }
 
-.hero-text p {
-    font-size: 1.15rem;
+.hero-text p, .hero-desc-reveal {
+    font-size: 0.85rem; /* Noticeably smaller */
+    font-weight: 300 !important; /* Extremely thin font */
+    letter-spacing: 1px;
     opacity: 0.9;
     margin-bottom: 2rem;
     max-width: 500px;
     line-height: 1.8;
+}
+
+.hero-desc-reveal strong {
+    font-weight: 300 !important; /* Thinner strong block */
+}
+
+/* Pre-headline (Licensed Private Hospital) */
+.hero-pre-headline {
+    font-size: 1.2rem;
+    font-weight: 300; /* Thin font */
+    letter-spacing: 2px;
+    margin-bottom: 0.5rem;
+    color: var(--white);
+    opacity: 0.9;
+    text-transform: uppercase;
 }
 
 .hero-buttons {
@@ -7363,6 +7380,13 @@ img {
     margin: 0 auto;
 }
 
+/* When 'Find Us Here' row is present, override the centering */
+.modern-cta-light .find-us-row .cta-content {
+    margin: 0;
+    max-width: 480px;
+    text-align: left;
+}
+
 .modern-cta-light .cta-content h2 {
     font-size: 2.5rem;
     color: var(--white);
@@ -9594,12 +9618,17 @@ img {
 
 /* Enhanced Hero Content */
 .hero-content-enhanced {
-    grid-template-columns: 1.1fr 1fr;
-    gap: 3rem;
+    grid-template-columns: 1fr;
+    gap: 0;
+    justify-items: center;
+    text-align: center;
 }
 
 .hero-text-enhanced {
-    padding-right: 2rem;
+    padding-right: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 }
 
 /* Floating Badge with Glow */
@@ -9668,9 +9697,9 @@ img {
 
 /* Hero Headline with Glow */
 .hero-headline-glow {
-    font-size: 4rem;
+    font-size: 7rem;
     font-weight: 800;
-    line-height: 1.1;
+    line-height: 1;
     margin-bottom: 1.5rem;
     text-shadow: 0 0 40px rgba(255, 182, 193, 0.3);
 }
@@ -9765,7 +9794,9 @@ img {
 
 /* Hero Description */
 .hero-desc-reveal {
-    font-size: 1.1rem;
+    font-size: 0.85rem;
+    font-weight: 300 !important;
+    letter-spacing: 1px;
     opacity: 0.85;
     max-width: 520px;
     line-height: 1.8;
@@ -9775,7 +9806,7 @@ img {
 
 .hero-desc-reveal strong {
     color: #FFB6C1;
-    font-weight: 600;
+    font-weight: 300 !important;
 }
 
 /* CTA Button Group */
@@ -10338,7 +10369,7 @@ img {
     }
 
     .hero-headline-glow {
-        font-size: 3rem;
+        font-size: 5rem !important;
     }
 
     .hero-text-highlight {
@@ -10386,7 +10417,7 @@ img {
 
 @media (max-width: 768px) {
     .hero-headline-glow {
-        font-size: 2.2rem;
+        font-size: 4rem !important;
     }
 
     .hero-text-highlight {
@@ -10436,7 +10467,7 @@ img {
 
 @media (max-width: 480px) {
     .hero-headline-glow {
-        font-size: 1.8rem;
+        font-size: 3rem !important;
     }
 
     .hero-text-highlight {
@@ -10470,4 +10501,303 @@ img {
         width: 100px;
         height: 100px;
     }
+}
+
+/* ============================================
+   MCMC PRELOADER
+   ============================================ */
+
+body.preloader-active {
+    overflow: hidden;
+}
+
+.mcmc-preloader {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    clip-path: circle(150% at 50% 50%);
+    transition: clip-path 0.9s cubic-bezier(0.77, 0, 0.18, 1);
+}
+
+.mcmc-preloader.reveal {
+    clip-path: circle(0% at 50% 50%);
+    pointer-events: none;
+}
+
+.preloader-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+}
+
+.preloader-logo img {
+    width: 160px;
+    height: 160px;
+    object-fit: contain;
+    border-radius: 20px;
+    animation: preloaderPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes preloaderPulse {
+    0%, 100% { transform: scale(1);    opacity: 1;    }
+    50%       { transform: scale(1.04); opacity: 0.85; }
+}
+
+.preloader-bar-wrap {
+    width: 220px;
+    height: 4px;
+    background: rgba(139, 26, 61, 0.12);
+    border-radius: 99px;
+    overflow: hidden;
+}
+
+.preloader-bar {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, #8B1A3D, #FFB6C1, #8B1A3D);
+    background-size: 200% auto;
+    border-radius: 99px;
+    animation: barShimmer 1.5s linear infinite;
+    transition: width 0.05s linear;
+}
+
+@keyframes barShimmer {
+    0%   { background-position: 0%   center; }
+    100% { background-position: 200% center; }
+}
+
+.preloader-percent {
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #8B1A3D;
+    letter-spacing: 0.05em;
+    font-variant-numeric: tabular-nums;
+    min-width: 3ch;
+    text-align: center;
+}
+
+/* Hero text hidden until preloader finishes */
+.hero-text-enhanced > * {
+    opacity: 0;
+    transform: translateY(32px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+.hero-text-enhanced.text-revealed > *:nth-child(1) { opacity: 1; transform: translateY(0); transition-delay: 0.05s; }
+.hero-text-enhanced.text-revealed > *:nth-child(2) { opacity: 1; transform: translateY(0); transition-delay: 0.25s; }
+.hero-text-enhanced.text-revealed > *:nth-child(3) { opacity: 1; transform: translateY(0); transition-delay: 0.45s; }
+.hero-text-enhanced.text-revealed > *:nth-child(4) { opacity: 1; transform: translateY(0); transition-delay: 0.65s; }
+.hero-text-enhanced.text-revealed > *:nth-child(5) { opacity: 1; transform: translateY(0); transition-delay: 0.80s; }
+
+/* ============================================
+   VIDEO INTRO COMPONENT
+   ============================================ */
+
+/* Container for the whole component */
+.video-intro-container {
+    display: inline-flex;
+    align-items: center;
+    position: relative;
+    width: auto;
+    height: 60px;
+    z-index: 10;
+}
+
+/* Modifiers for top-right positioning */
+.video-intro-top-right {
+    position: absolute;
+    top: 2rem;
+    right: 2rem;
+    margin: 0;
+    z-index: 50;
+}
+
+/* Sticky top-left logo */
+.hero-sticky-logo {
+    position: fixed;
+    top: 2rem;
+    left: 2rem;
+    z-index: 1000;
+}
+
+.hero-sticky-logo img {
+    height: 60px;
+    width: auto;
+    object-fit: contain;
+}
+
+/* On smaller screens, stack it below the header but above the text */
+@media (max-width: 991px) {
+    .video-intro-top-right {
+        position: relative;
+        top: 0;
+        right: 0;
+        margin: 0 auto 2rem auto;
+        display: flex;
+        justify-content: center;
+    }
+}
+
+/* The expanding circle that holds the video */
+.video-circle {
+    /* The video container now fills the screen, but is clipped to a 60px circle at top-right */
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    /* 2rem + 30px (half of 60px) = origin center for the top-right button */
+    clip-path: circle(30px at calc(100vw - 2rem - 30px) calc(2rem + 30px));
+    transition: clip-path 0.5s cubic-bezier(0.77, 0, 0.18, 1);
+    z-index: 1;
+    pointer-events: none;
+}
+
+/* On mobile, the clip-path origin needs to adjust because the button moves */
+@media (max-width: 991px) {
+    .video-circle {
+        /* Centered button origin for mobile */
+        clip-path: circle(30px at 50% calc(110px));
+    }
+}
+
+/* The little black play arrow overlay */
+.video-circle::before {
+    content: "▶";
+    position: absolute;
+    /* Position the play button exactly where the top-right circle is */
+    top: calc(2rem + 30px);
+    right: calc(2rem + 30px);
+    transform: translate(50%, -50%); /* Center it on that point */
+    width: 22px;
+    height: 22px;
+    background-color: #111;
+    color: #fff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 50%;
+    z-index: 2;
+    padding-left: 2px;
+    font-size: 10px;
+}
+
+@media (max-width: 991px) {
+    .video-circle::before {
+        top: 110px;
+        right: 50%;
+    }
+}
+
+/* Make sure the video fills the screen */
+.video-circle video {
+    width: 100vw;
+    height: 100vh;
+    object-fit: cover;
+    display: block;
+}
+
+/* The Invisible Checkbox over the circle */
+.video-toggle {
+    position: absolute;
+    left: 0;
+    width: 60px; 
+    height: 60px;
+    border-radius: 50%;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 10;
+    margin: 0;
+}
+
+/* Text Styling */
+.video-title-wrap {
+    margin-left: 75px;
+    text-transform: uppercase;
+    font-family: 'Poppins', sans-serif;
+    color: var(--white);
+    text-align: left;
+}
+.video-title {
+    margin: 0;
+    font-size: 0.7rem;
+    line-height: 1.2;
+    font-weight: 500;
+}
+.video-title span {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+.close-title {
+    display: none;
+}
+
+/* ========= INTERACTIONS ========= */
+
+/* 1. When hovering the circle, make it slightly larger */
+.video-toggle:hover ~ .video-circle {
+    clip-path: circle(35px at calc(100vw - 2rem - 30px) calc(2rem + 30px));
+}
+@media (max-width: 991px) {
+    .video-toggle:hover ~ .video-circle {
+        clip-path: circle(35px at 50% calc(110px));
+    }
+}
+
+/* 2. When clicked (checked), expand the clip-path to fill the screen */
+.video-toggle:checked ~ .video-circle {
+    clip-path: circle(150vw at calc(100vw - 2rem - 30px) calc(2rem + 30px));
+    pointer-events: auto;
+    z-index: 999;
+}
+@media (max-width: 991px) {
+    .video-toggle:checked ~ .video-circle {
+        clip-path: circle(150vw at 50% calc(110px));
+    }
+}
+
+/* 3. Hide the little play arrow overlay when playing full screen */
+.video-toggle:checked ~ .video-circle::before {
+    display: none; 
+}
+
+/* 4. Make the invisible toggle fill the screen too, so clicking anywhere closes it */
+.video-toggle:checked {
+    width: 100vw;
+    height: 100vh;
+    position: fixed;
+    top: 0; 
+    left: 0;
+    border-radius: 0;
+    z-index: 1000;
+}
+
+/* ============================================
+   STICKY LOGO (HERO SECTION)
+   ============================================ */
+.hero-sticky-logo {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    z-index: 1100;
+    display: block;
+    transition: var(--transition);
+}
+
+.hero-sticky-logo img {
+    height: 120px;
+    width: auto;
+    border-radius: 10px;
+    transition: var(--transition);
+}
+
+.hero-sticky-logo:hover img {
+    transform: scale(1.05);
 }

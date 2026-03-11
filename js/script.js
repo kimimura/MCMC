@@ -1,8 +1,87 @@
 // ============================================
-// OHANA CLINIC - Premium Interactive Scripts
+// MCMC MIRI - Premium Interactive Scripts
 // ============================================
 
+// ---- Preloader ----
+(function () {
+    const preloader = document.getElementById('mcmc-preloader');
+    const bar = document.getElementById('preloaderBar');
+    const percent = document.getElementById('preloaderPercent');
+    const heroText = document.querySelector('.hero-text-enhanced');
+
+    if (!preloader || !bar) return;
+
+    // Lock scroll while preloader is showing
+    document.body.classList.add('preloader-active');
+
+    let progress = 0;
+    const totalDuration = 2600; // ms total
+    const intervalMs = 30;
+    const steps = totalDuration / intervalMs;
+
+    const timer = setInterval(() => {
+        // Ease-out curve: fast at start, slows near 100%
+        const remaining = 100 - progress;
+        let increment;
+
+        if (progress < 80) {
+            increment = remaining * 0.06;       // fast fill
+        } else if (progress < 95) {
+            increment = remaining * 0.03;      // slow down
+        } else {
+            increment = remaining * 0.025;      // near crawl at the end
+        }
+
+        progress = Math.min(progress + increment, 99.5);
+        bar.style.width = progress + '%';
+        if (percent) percent.textContent = Math.floor(progress) + '%';
+
+        // Once "close enough" to 100%, snap to 100% then reveal
+        if (progress >= 99.4) {
+            clearInterval(timer);
+            bar.style.transition = 'width 0.25s ease';
+            bar.style.width = '100%';
+            if (percent) percent.textContent = '100%';
+
+            setTimeout(() => {
+                // Trigger iris-reveal
+                preloader.classList.add('reveal');
+                document.body.classList.remove('preloader-active');
+
+                // After reveal animation finishes, remove preloader from flow
+                preloader.addEventListener('transitionend', () => {
+                    preloader.style.display = 'none';
+                }, { once: true });
+
+                // Stagger hero text in
+                if (heroText) {
+                    setTimeout(() => {
+                        heroText.classList.add('text-revealed');
+                    }, 200);
+                }
+            }, 320); // short pause after bar hits 100%
+        }
+    }, intervalMs);
+})();
+
 document.addEventListener('DOMContentLoaded', function () {
+
+
+    // ---- Lenis Smooth Scroll ----
+    let lenis;
+    if (typeof Lenis !== 'undefined') {
+        lenis = new Lenis({
+            duration: 1.2,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+            smooth: true,
+        });
+
+        function raf(time) {
+            lenis.raf(time);
+            requestAnimationFrame(raf);
+        }
+        requestAnimationFrame(raf);
+    }
 
     // Mobile Menu Toggle
     const menuToggle = document.getElementById('menuToggle');
@@ -222,7 +301,26 @@ document.addEventListener('DOMContentLoaded', function () {
     // Load dynamic content from localStorage (Admin Panel)
     loadDynamicContent();
 
-    console.log('Ohana Clinic website initialized successfully');
+    // ---- Video Intro Toggle ----
+    const videoCheck = document.getElementById("video_check");
+    const titleWatch = document.querySelector(".watch-title");
+    const titleClose = document.querySelector(".close-title");
+
+    if (videoCheck) {
+        videoCheck.addEventListener("change", function () {
+            if (this.checked) {
+                titleWatch.style.display = "none";
+                titleClose.style.display = "block";
+                document.body.style.overflow = "hidden"; // Lock scroll when open
+            } else {
+                titleWatch.style.display = "block";
+                titleClose.style.display = "none";
+                document.body.style.overflow = "";
+            }
+        });
+    }
+
+    console.log('MCMC Miri website initialized successfully');
 });
 
 // Load content from admin panel localStorage

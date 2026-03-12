@@ -17,7 +17,6 @@
     let progress = 0;
     const totalDuration = 2600; // ms total
     const intervalMs = 30;
-    const steps = totalDuration / intervalMs;
 
     const timer = setInterval(() => {
         // Ease-out curve: fast at start, slows near 100%
@@ -67,20 +66,38 @@
 document.addEventListener('DOMContentLoaded', function () {
 
 
-    // ---- Lenis Smooth Scroll ----
-    let lenis;
-    if (typeof Lenis !== 'undefined') {
-        lenis = new Lenis({
-            duration: 1.2,
+    // ---- GSAP & Lenis Smooth Scroll Integration ----
+    if (typeof Lenis !== 'undefined' && typeof gsap !== 'undefined') {
+        console.log('GSAP & Lenis detected, initializing premium scroll stack...');
+
+        // Register ScrollTrigger plugin
+        gsap.registerPlugin(ScrollTrigger);
+
+        window.lenis = new Lenis({
+            duration: 1.5,
+            lerp: 0.08,
             easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-            smooth: true,
+            orientation: 'vertical',
+            gestureOrientation: 'vertical',
+            smoothWheel: true,
+            wheelMultiplier: 1,
+            smoothTouch: false,
+            touchMultiplier: 2,
+            infinite: false,
         });
 
-        function raf(time) {
-            lenis.raf(time);
-            requestAnimationFrame(raf);
-        }
-        requestAnimationFrame(raf);
+        // Connect Lenis to GSAP ScrollTrigger
+        window.lenis.on('scroll', ScrollTrigger.update);
+
+        gsap.ticker.add((time) => {
+            window.lenis.raf(time * 1000);
+        });
+
+        gsap.ticker.lagSmoothing(0);
+
+        console.log('GSAP + Lenis scroll stack is active');
+    } else {
+        console.error('GSAP or Lenis library missing! Check your CDN links.');
     }
 
     // Mobile Menu Toggle
@@ -113,11 +130,13 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // Header scroll effect
+    // Header scroll effect (guarded in case header is missing on this page)
     const header = document.getElementById('header');
     let lastScroll = 0;
 
     function handleScroll() {
+        if (!header) return;
+
         const currentScroll = window.scrollY;
 
         if (currentScroll > 50) {
@@ -129,7 +148,9 @@ document.addEventListener('DOMContentLoaded', function () {
         lastScroll = currentScroll;
     }
 
-    window.addEventListener('scroll', handleScroll);
+    if (header) {
+        window.addEventListener('scroll', handleScroll);
+    }
 
     // AOS-like scroll animations
     const observerOptions = {
@@ -154,7 +175,7 @@ document.addEventListener('DOMContentLoaded', function () {
         animateObserver.observe(element);
     });
 
-    // Smooth scroll for anchor links
+    // Smooth scroll for anchor links (prefer Lenis when available)
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
         anchor.addEventListener('click', function (e) {
             const href = this.getAttribute('href');
@@ -165,12 +186,20 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 if (target) {
                     const headerHeight = header ? header.offsetHeight : 0;
-                    const targetPosition = target.getBoundingClientRect().top + window.pageYOffset - headerHeight;
+                    const offset = -headerHeight;
 
-                    window.scrollTo({
-                        top: targetPosition,
-                        behavior: 'smooth'
-                    });
+                    if (window.lenis) {
+                        window.lenis.scrollTo(target, {
+                            offset
+                        });
+                    } else {
+                        const targetPosition = target.getBoundingClientRect().top + window.pageYOffset - headerHeight;
+
+                        window.scrollTo({
+                            top: targetPosition,
+                            behavior: 'smooth'
+                        });
+                    }
                 }
             }
         });
@@ -294,6 +323,153 @@ document.addEventListener('DOMContentLoaded', function () {
     lazyImages.forEach(img => {
         imageObserver.observe(img);
     });
+
+    // Flowing promo menu (vanilla port of FlowingMenu, click keeps hover state)
+    const promoMenuItems = document.querySelectorAll('#promoMenu .menu__item');
+
+    if (promoMenuItems.length && typeof gsap !== 'undefined') {
+        const animationDefaults = { duration: 0.6, ease: 'expo' };
+        let activeItem = null;
+
+        const distMetric = (x, y, x2, y2) => {
+            const xDiff = x - x2;
+            const yDiff = y - y2;
+            return xDiff * xDiff + yDiff * yDiff;
+        };
+
+        const findClosestEdge = (mouseX, mouseY, width, height) => {
+            const topEdgeDist = distMetric(mouseX, mouseY, width / 2, 0);
+            const bottomEdgeDist = distMetric(mouseX, mouseY, width / 2, height);
+            return topEdgeDist < bottomEdgeDist ? 'top' : 'bottom';
+        };
+
+        promoMenuItems.forEach((item) => {
+            const marquee = item.querySelector('.marquee');
+            const marqueeInner = item.querySelector('.marquee__inner');
+            const marqueePart = item.querySelector('.marquee__part');
+            const marqueeImg = item.querySelector('.marquee__img');
+            const link = item.querySelector('.menu__item-link');
+            const imageSrc = item.getAttribute('data-image');
+
+            if (!marquee || !marqueeInner || !marqueePart || !link) return;
+
+            if (imageSrc && marqueeImg) {
+                marqueeImg.style.backgroundImage = `url(${imageSrc})`;
+            }
+
+            let repetitions = 4;
+            let animation = null;
+
+            const setupRepetitions = () => {
+                const contentWidth = marqueePart.offsetWidth;
+                if (!contentWidth) return;
+
+                const viewportWidth = window.innerWidth;
+                const needed = Math.ceil(viewportWidth / contentWidth) + 2;
+                repetitions = Math.max(4, needed);
+
+                marqueeInner.innerHTML = '';
+                for (let i = 0; i < repetitions; i++) {
+                    const clone = marqueePart.cloneNode(true);
+                    marqueeInner.appendChild(clone);
+                }
+            };
+
+            const setupMarquee = () => {
+                const firstPart = marqueeInner.querySelector('.marquee__part');
+                if (!firstPart) return;
+                const contentWidth = firstPart.offsetWidth;
+                if (!contentWidth) return;
+
+                if (animation) {
+                    animation.kill();
+                }
+
+                animation = gsap.to(marqueeInner, {
+                    x: -contentWidth,
+                    duration: 15,
+                    ease: 'none',
+                    repeat: -1
+                });
+            };
+
+            const handleResize = () => {
+                setupRepetitions();
+                setTimeout(setupMarquee, 50);
+            };
+
+            handleResize();
+            window.addEventListener('resize', handleResize);
+
+            const handleMouseEnter = (ev) => {
+                const rect = item.getBoundingClientRect();
+                const x = ev.clientX - rect.left;
+                const y = ev.clientY - rect.top;
+                const edge = findClosestEdge(x, y, rect.width, rect.height);
+
+                gsap
+                    .timeline({ defaults: animationDefaults })
+                    .set(marquee, { y: edge === 'top' ? '-101%' : '101%' }, 0)
+                    .set(marqueeInner, { y: edge === 'top' ? '101%' : '-101%' }, 0)
+                    .to([marquee, marqueeInner], { y: '0%' }, 0);
+            };
+
+            const handleMouseLeave = (ev) => {
+                if (item === activeItem) return;
+                const rect = item.getBoundingClientRect();
+                const x = ev.clientX - rect.left;
+                const y = ev.clientY - rect.top;
+                const edge = findClosestEdge(x, y, rect.width, rect.height);
+
+                gsap
+                    .timeline({ defaults: animationDefaults })
+                    .to(marquee, { y: edge === 'top' ? '-101%' : '101%' }, 0)
+                    .to(marqueeInner, { y: edge === 'top' ? '101%' : '-101%' }, 0);
+            };
+
+            link.addEventListener('mouseenter', handleMouseEnter);
+            link.addEventListener('mouseleave', handleMouseLeave);
+
+            // Click keeps marquee "hovered" (active)
+            link.addEventListener('click', (ev) => {
+                ev.preventDefault();
+
+                // Deactivate previous active item
+                if (activeItem && activeItem !== item) {
+                    const prevMarquee = activeItem.querySelector('.marquee');
+                    const prevInner = activeItem.querySelector('.marquee__inner');
+                    if (prevMarquee && prevInner) {
+                        gsap.timeline({ defaults: animationDefaults })
+                            .to(prevMarquee, { y: '101%' }, 0)
+                            .to(prevInner, { y: '-101%' }, 0);
+                    }
+                    activeItem = null;
+                }
+
+                if (activeItem === item) {
+                    // Clicking again deactivates
+                    const prevMarquee = item.querySelector('.marquee');
+                    const prevInner = item.querySelector('.marquee__inner');
+                    if (prevMarquee && prevInner) {
+                        gsap.timeline({ defaults: animationDefaults })
+                            .to(prevMarquee, { y: '101%' }, 0)
+                            .to(prevInner, { y: '-101%' }, 0);
+                    }
+                    activeItem = null;
+                    return;
+                }
+
+                // Activate this item: animate marquee into view from top
+                const rect = item.getBoundingClientRect();
+                const fakeEvent = {
+                    clientX: rect.left + rect.width / 2,
+                    clientY: rect.top + 1
+                };
+                activeItem = item;
+                handleMouseEnter(fakeEvent);
+            });
+        });
+    }
 
     // Initialize on page load
     handleScroll();

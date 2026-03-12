@@ -402,6 +402,7 @@ document.addEventListener('DOMContentLoaded', function () {
             window.addEventListener('resize', handleResize);
 
             const handleMouseEnter = (ev) => {
+                if (item === activeItem) return;
                 const rect = item.getBoundingClientRect();
                 const x = ev.clientX - rect.left;
                 const y = ev.clientY - rect.top;
@@ -430,44 +431,90 @@ document.addEventListener('DOMContentLoaded', function () {
             link.addEventListener('mouseenter', handleMouseEnter);
             link.addEventListener('mouseleave', handleMouseLeave);
 
-            // Click keeps marquee "hovered" (active)
+            // --- Click logic for Hybrid Dropdown ---
+            const track = item.querySelector('.carousel-track');
+            const nextBtn = item.querySelector('.next-btn');
+            const prevBtn = item.querySelector('.prev-btn');
+            let currentIndex = 0;
+
+            const updateCarousel = () => {
+                const items = item.querySelectorAll('.poster-item');
+                const itemWidth = items[0].offsetWidth + 32; // item width + gap
+                const moveAmount = currentIndex * itemWidth;
+                
+                gsap.to(track, {
+                    x: -moveAmount,
+                    duration: 0.8,
+                    ease: 'expo.out'
+                });
+
+                // Update button states
+                const visibleCount = Math.floor(track.parentElement.offsetWidth / itemWidth) || 1;
+                if (prevBtn) prevBtn.disabled = currentIndex === 0;
+                if (nextBtn) nextBtn.disabled = currentIndex >= items.length - visibleCount;
+            };
+
+            if (nextBtn) {
+                nextBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const items = item.querySelectorAll('.poster-item');
+                    const visibleCount = Math.floor(track.parentElement.offsetWidth / items[0].offsetWidth) || 1;
+                    if (currentIndex < items.length - visibleCount) {
+                        currentIndex++;
+                        updateCarousel();
+                    }
+                });
+            }
+
+            if (prevBtn) {
+                prevBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (currentIndex > 0) {
+                        currentIndex--;
+                        updateCarousel();
+                    }
+                });
+            }
+
+            // Click keeps marquee "hovered" (active) and shows canvas
             link.addEventListener('click', (ev) => {
                 ev.preventDefault();
+                ev.stopPropagation();
 
-                // Deactivate previous active item
-                if (activeItem && activeItem !== item) {
-                    const prevMarquee = activeItem.querySelector('.marquee');
-                    const prevInner = activeItem.querySelector('.marquee__inner');
-                    if (prevMarquee && prevInner) {
+                const isAlreadyActive = item.classList.contains('is-active');
+
+                // Close other items
+                promoMenuItems.forEach(otherItem => {
+                    if (otherItem !== item && otherItem.classList.contains('is-active')) {
+                        otherItem.classList.remove('is-active');
+                        const otherMarquee = otherItem.querySelector('.marquee');
+                        const otherInner = otherItem.querySelector('.marquee__inner');
                         gsap.timeline({ defaults: animationDefaults })
-                            .to(prevMarquee, { y: '101%' }, 0)
-                            .to(prevInner, { y: '-101%' }, 0);
+                            .to(otherMarquee, { y: '101%' }, 0)
+                            .to(otherInner, { y: '-101%' }, 0);
                     }
-                    activeItem = null;
-                }
+                });
 
-                if (activeItem === item) {
-                    // Clicking again deactivates
-                    const prevMarquee = item.querySelector('.marquee');
-                    const prevInner = item.querySelector('.marquee__inner');
-                    if (prevMarquee && prevInner) {
-                        gsap.timeline({ defaults: animationDefaults })
-                            .to(prevMarquee, { y: '101%' }, 0)
-                            .to(prevInner, { y: '-101%' }, 0);
-                    }
+                if (isAlreadyActive) {
+                    item.classList.remove('is-active');
                     activeItem = null;
-                    return;
+                    // Reset marquee on close - explicitly animate out
+                    gsap.timeline({ defaults: animationDefaults })
+                        .to(marquee, { y: '101%' }, 0)
+                        .to(marqueeInner, { y: '-101%' }, 0);
+                } else {
+                    item.classList.add('is-active');
+                    activeItem = item;
+                    // Marquee already shown by hover usually, but ensure it's pinned
+                    gsap.to([marquee, marqueeInner], { y: '0%', duration: 0.4 });
+                    
+                    // Trigger initial carousel update to set button states
+                    setTimeout(updateCarousel, 100);
                 }
-
-                // Activate this item: animate marquee into view from top
-                const rect = item.getBoundingClientRect();
-                const fakeEvent = {
-                    clientX: rect.left + rect.width / 2,
-                    clientY: rect.top + 1
-                };
-                activeItem = item;
-                handleMouseEnter(fakeEvent);
             });
+
+            // Initial button state
+            setTimeout(updateCarousel, 500);
         });
     }
 
@@ -501,7 +548,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 // Load content from admin panel localStorage
 function loadDynamicContent() {
-    const saved = localStorage.getItem('ohanaContent');
+    const saved = localStorage.getItem('mcmcContent');
     if (!saved) return;
 
     const content = JSON.parse(saved);

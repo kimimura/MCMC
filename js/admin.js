@@ -1,12 +1,12 @@
 // Admin Panel JavaScript
-// Ohana Clinic Content Management System
+// MCMC Miri Content Management System
 
 // Default content values
 const defaultContent = {
     hero: {
         title: 'Where Healthcare Meets',
-        highlight: 'Ohana',
-        description: 'Experience compassionate, professional healthcare at Ohana Clinic. We treat every patient like family, providing personalized care for all ages.',
+        highlight: 'MCMC',
+        description: 'Experience compassionate, professional healthcare at Miri City Medical Centre. We treat every patient like family, providing personalized care for all ages.',
         badge: 'Trusted Family Clinic'
     },
     doctors: [
@@ -54,7 +54,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // Load content from localStorage or defaults
 function loadContent() {
-    const saved = localStorage.getItem('ohanaContent');
+    const saved = localStorage.getItem('mcmcContent');
     if (saved) {
         currentContent = JSON.parse(saved);
     } else {
@@ -172,7 +172,7 @@ function saveContent() {
 
     // Collect new data and save
     currentContent = collectFormData();
-    localStorage.setItem('ohanaContent', JSON.stringify(currentContent));
+    localStorage.setItem('mcmcContent', JSON.stringify(currentContent));
     showToast('Changes saved successfully!');
 }
 
@@ -181,7 +181,7 @@ function undoChange() {
     if (undoStack.length > 0) {
         const previousState = undoStack.pop();
         currentContent = JSON.parse(previousState);
-        localStorage.setItem('ohanaContent', JSON.stringify(currentContent));
+        localStorage.setItem('mcmcContent', JSON.stringify(currentContent));
         populateFields();
         updateUndoButton();
         showToast('Change undone!');
@@ -206,7 +206,7 @@ function confirmReset() {
 
     // Reset to defaults
     currentContent = JSON.parse(JSON.stringify(defaultContent));
-    localStorage.setItem('ohanaContent', JSON.stringify(currentContent));
+    localStorage.setItem('mcmcContent', JSON.stringify(currentContent));
     populateFields();
     closeModal();
     showToast('All content reset to defaults!');
@@ -290,8 +290,8 @@ window.closeModal = closeModal;
 
 // Logout function
 function logout() {
-    sessionStorage.removeItem('ohanaAdminAuth');
-    sessionStorage.removeItem('ohanaAdminUser');
+    sessionStorage.removeItem('mcmcAdminAuth');
+    sessionStorage.removeItem('mcmcAdminUser');
     window.location.href = 'login.html';
 }
 window.logout = logout;

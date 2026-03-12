@@ -14,7 +14,7 @@
     <!-- Auth Check -->
     <script>
         // Check if user is authenticated
-        if (sessionStorage.getItem('ohanaAdminAuth') !== 'true') {
+        if (sessionStorage.getItem('mcmcAdminAuth') !== 'true') {
             window.location.href = 'login.html';
         }
     </script>
@@ -22,7 +22,7 @@
         <!-- Sidebar -->
         <aside class="admin-sidebar">
             <div class="sidebar-header">
-                <img src="src/img/logo-white.png" alt="Miri City Medical Centre" class="admin-logo">
+                <img src="src/img/logo-transparent.png" alt="Miri City Medical Centre" class="admin-logo">
                 <h2>MCMC Admin</h2>
             </div>
             <nav class="sidebar-nav">
@@ -141,7 +141,7 @@
                     </div>
                     <div class="form-group">
                         <label>Highlighted Word (Pink)</label>
-                        <input type="text" id="heroHighlight" placeholder="Ohana">
+                        <input type="text" id="heroHighlight" placeholder="MCMC">
                     </div>
                     <div class="form-group">
                         <label>Description</label>
